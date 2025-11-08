@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chúc mừng sinh nhật!</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#ff6b6b;--glass: rgba(255,255,255,0.06)}
+    *{box-sizing:border-box}
+    body{margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial; background:linear-gradient(135deg,#021024 0%, #07243a 100%); color:#fff; min-height:100vh; display:flex; align-items:center; justify-content:center}
+    .wrap{width:92%; max-width:980px; background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border-radius:18px; padding:28px; box-shadow: 0 10px 30px rgba(2,6,23,0.6); position:relative; overflow:hidden}
+    header{display:flex; gap:20px; align-items:center}
+    .logo{width:82px; height:82px; border-radius:16px; background:linear-gradient(135deg,var(--accent),#ffc87c); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:28px; color:#081020}
+    h1{margin:0; font-size:28px}
+    p.lead{margin:6px 0 0 0; opacity:0.9}
+    .card{margin-top:20px; padding:22px; border-radius:14px; background:var(--card); backdrop-filter: blur(6px); display:grid; grid-template-columns:1fr 320px; gap:20px}
+    @media (max-width:880px){.card{grid-template-columns:1fr} .logo{width:64px;height:64px}}
+    .message{min-height:220px}
+    .big-msg{font-size:36px; margin:6px 0}
+    .controls{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap}
+    .btn{background:var(--glass); border:1px solid rgba(255,255,255,0.04); padding:10px 14px; border-radius:10px; cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#ffd27a); color:#081020; font-weight:700}
+    .side{display:flex; flex-direction:column; gap:12px}
+    .preview{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:10px; padding:12px; min-height:220px; display:flex; align-items:center; justify-content:center; text-align:center}
+    .input-row{display:flex; gap:8px}
+    input[type=text], textarea{flex:1; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.06); background:transparent; color:inherit}
+    footer{margin-top:14px; display:flex; gap:8px; align-items:center; justify-content:space-between}
+    .tiny{font-size:12px; opacity:0.7}
+    /* balloons */
+    .balloon{position:absolute; width:56px; height:80px; border-radius:50% 50% 50% 50%; opacity:0.95}
+    /* confetti canvas covers whole */
+    #confetti{position:absolute; inset:0; pointer-events:none}
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="wrap" id="app">
+    <header>
+      <div class="logo">HB</div>
+      <div>
+        <h1>Chúc mừng sinh nhật!</h1>
+        <p class="lead">Tạo thiệp online, thêm nhạc, pháo hoa và tải về ngay.</p>
+      </div>
+    </header>
+
+    <div class="card" role="region" aria-label="Thiệp sinh nhật">
+      <div class="message">
+        <div style="display:flex;align-items:center;gap:12px;justify-content:space-between;">
+          <div>
+            <div style="font-size:14px; opacity:0.8">Gửi tới</div>
+            <div class="big-msg" id="toName">Bạn thân mến 🎉</div>
+          </div>
+          <div>
+            <button class="btn" id="startConfetti">🎊 Bật pháo hoa</button>
+          </div>
+        </div>
+
+        <p id="customMsg" style="margin-top:12px; font-size:16px; opacity:0.95">Chúc bạn một ngày sinh nhật thật vui vẻ, đầy ắp tiếng cười và hạnh phúc. Hy vọng mọi điều tốt đẹp sẽ đến với bạn trong tuổi mới!</p>
+
+        <div class="controls">
+          <button class="btn primary" id="playMelody">▶ Phát giai điệu</button>
+          <button class="btn" id="pauseMelody">⏸ Dừng</button>
+          <button class="btn" id="downloadPage">⬇ Tải trang</button>
+          <button class="btn" id="shareLink">🔗 Lấy link (tạo file để chia sẻ)</button>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="preview" id="previewArea">
+          <div>
+            <div style="font-size:20px; font-weight:700" id="previewTitle">Happiest Birthday!</div>
+            <div style="margin-top:8px; opacity:0.9" id="previewText">Nhấp 'Tùy chỉnh' bên dưới để thay đổi tên và lời chúc.</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="input-row">
+            <input id="inputName" type="text" placeholder="Ghi tên người nhận (ví dụ: Minh)" />
+            <button class="btn" id="applyName">Tùy chỉnh</button>
+          </div>
+          <div style="margin-top:8px">
+            <textarea id="inputMsg" rows="3" placeholder="Viết lời chúc...">Chúc bạn tuổi mới nhiều sức khỏe, vui vẻ và thành công!</textarea>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <div class="tiny">Thiệp này là file HTML tĩnh. Bạn có thể tải xuống và gửi cho người thân.</div>
+      <div class="tiny">Made with ♥ — Tùy chỉnh & tải về miễn phí</div>
+    </footer>
+  </div>
+
+  <script>
+    // App logic
+    const inputName = document.getElementById('inputName');
+    const applyName = document.getElementById('applyName');
+    const toName = document.getElementById('toName');
+    const inputMsg = document.getElementById('inputMsg');
+    const customMsg = document.getElementById('customMsg');
+    const previewTitle = document.getElementById('previewTitle');
+    const previewText = document.getElementById('previewText');
+    const startConfettiBtn = document.getElementById('startConfetti');
+    const playMelodyBtn = document.getElementById('playMelody');
+    const pauseMelodyBtn = document.getElementById('pauseMelody');
+    const downloadPageBtn = document.getElementById('downloadPage');
+    const shareLinkBtn = document.getElementById('shareLink');
+
+    applyName.addEventListener('click', ()=>{
+      const name = inputName.value.trim() || 'Bạn';
+      toName.textContent = name + ' 🎉';
+      previewTitle.textContent = 'Chúc mừng sinh nhật, ' + name + '!';
+      previewText.textContent = inputMsg.value || previewText.textContent;
+      customMsg.textContent = inputMsg.value || customMsg.textContent;
+    });
+
+    // Simple melody with WebAudio
+    let audioCtx = null;
+    let isPlaying = false;
+    function playMelody(){
+      if(isPlaying) return; audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const seq = [329.63, 329.63, 392, 392, 440, 440, 392]; // simple notes
+      seq.forEach((freq, i)=>{
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine'; o.frequency.value = freq; g.gain.value = 0.05;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + i*0.25); o.stop(now + i*0.25 + 0.22);
+      });
+      isPlaying = true;
+      setTimeout(()=>{ isPlaying=false; }, seq.length*250+200);
+    }
+    playMelodyBtn.addEventListener('click', playMelody);
+    pauseMelodyBtn.addEventListener('click', ()=>{ if(audioCtx) audioCtx.close(); isPlaying=false; });
+
+    // Confetti implementation
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = innerWidth; let H = canvas.height = innerHeight;
+    window.addEventListener('resize', ()=>{ W = canvas.width = innerWidth; H = canvas.height = innerHeight; });
+    const pieces = [];
+    function random(min,max){return Math.random()*(max-min)+min}
+    function makeConfetti(){
+      for(let i=0;i<150;i++){
+        pieces.push({x:random(0,W), y:random(-H,0), r:random(4,10), d:random(1,3), dx:random(-2,2), color: `hsl(${Math.floor(random(0,360))} 80% 60%)`, tilt: random(-10,10)});
+      }
+    }
+    function updateConfetti(){
+      ctx.clearRect(0,0,W,H);
+      for(let p of pieces){
+        p.y += p.d + 2; p.x += p.dx; p.tilt += 0.5;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.tilt*0.02);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.r/2,-p.r/2,p.r, p.r*1.6);
+        ctx.restore();
+      }
+      // remove
+      for(let i=pieces.length-1;i>=0;i--){ if(pieces[i].y>H+50) pieces.splice(i,1); }
+    }
+    let confettiInterval = null;
+    startConfettiBtn.addEventListener('click', ()=>{
+      if(confettiInterval){ clearInterval(confettiInterval); confettiInterval=null; pieces.length=0; startConfettiBtn.textContent='🎊 Bật pháo hoa'; return; }
+      makeConfetti(); confettiInterval = setInterval(()=>{ if(pieces.length<40) makeConfetti(); updateConfetti(); }, 20);
+      startConfettiBtn.textContent='⛔ Tắt pháo hoa';
+    });
+
+    // Download current page as HTML file
+    downloadPageBtn.addEventListener('click', ()=>{
+      const blob = new Blob([document.documentElement.outerHTML], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download = 'chuc-mung-sinh-nhat.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // Share link: create a blob URL and open in new tab (temporary)
+    shareLinkBtn.addEventListener('click', ()=>{
+      const blob = new Blob([document.documentElement.outerHTML], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+      // note: blob URLs are temporary and exist per-browser session
+    });
+
+    // small keyboard shortcut: Enter in name applies
+    inputName.addEventListener('keydown', (e)=>{ if(e.key==='Enter') applyName.click(); });
+
+    // initial placeholder
+    inputName.value = '';
+  </script>
+</body>
+</html>
